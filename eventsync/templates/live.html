@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Live attendance</h1>
+<div id="status" class="status live">Connecting...</div>
+<form method="get" class="filters">
+  <select name="event_id">
+    <option value="">All events</option>
+    {% for ev in events %}<option value="{{ ev.id }}" {{ 'selected' if event_id == ev.id }}>{{ ev.name }}</option>{% endfor %}
+  </select>
+  <input name="q" placeholder="Search session title" value="{{ q }}">
+  <button>Filter</button>
+</form>
+<table id="live-table" data-event="{{ event_id or '' }}" data-q="{{ q }}">
+  <thead><tr><th>Event</th><th>Session</th><th>Starts (UTC)</th><th>Registered</th><th>Checked in</th><th>Capacity</th><th>Seats left</th></tr></thead>
+  <tbody>
+  {% for r in data.sessions %}
+    <tr><td>{{ r.event }}</td><td>{{ r.title }}</td><td>{{ r.starts_at }}</td><td>{{ r.registered }}</td>
+        <td>{{ r.checked_in }}</td><td>{{ r.capacity }}</td><td>{{ r.remaining }}</td></tr>
+  {% else %}
+    <tr><td colspan="7" class="empty">No sessions match.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p>Total checked in: <strong id="total">{{ data.total_checked_in }}</strong></p>
+<script src="{{ url_for('static', filename='live.js') }}"></script>
+{% endblock %}

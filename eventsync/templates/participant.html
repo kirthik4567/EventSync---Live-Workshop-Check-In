@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Workshop sessions</h1>
+{% for ev in events %}
+  <h2>{{ ev.name }} <small class="muted">{{ ev.event_date }}</small></h2>
+  {% if not ev.sessions %}<p class="empty">No sessions yet.</p>{% endif %}
+  {% for s in ev.sessions %}
+  <div class="card">
+    <strong>{{ s.title }}</strong> - {{ s.starts_at.strftime('%Y-%m-%d %H:%M') }} UTC
+    <span class="badge">Seats left: {{ s.capacity - s.checked_in_count }} / {{ s.capacity }}</span>
+    {% if s.id in checked %}
+      <p class="ok-text">You are checked in.</p>
+    {% elif s.id in regs %}
+      {% set pc = codes.get(s.id) %}
+      {% if pc and pc.expires_at > now %}
+        <p>Your code: <span class="code">{{ pc.code }}</span>
+          <span class="muted">expires in <span class="countdown" data-expires="{{ pc.expires_at.isoformat() }}Z"></span></span></p>
+      {% else %}
+        <p class="muted">No valid code. Request one when you reach the desk.</p>
+      {% endif %}
+      <form method="post" action="{{ url_for('new_code', sid=s.id) }}" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button>Get new check-in code</button>
+      </form>
+    {% else %}
+      <form method="post" action="{{ url_for('register_session', sid=s.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button>Register</button>
+      </form>
+    {% endif %}
+  </div>
+  {% endfor %}
+{% else %}
+  <p class="empty">No events available yet.</p>
+{% endfor %}
+<script src="{{ url_for('static', filename='live.js') }}"></script>
+{% endblock %}

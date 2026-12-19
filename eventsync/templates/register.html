@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Participant registration</h1>
+<p class="muted">Only a username and password are stored. No personal details are collected.</p>
+<form method="post" class="card narrow">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Username (3-30 letters/digits/_) <input name="username" required pattern="[A-Za-z0-9_]{3,30}"></label>
+  <label>Password (min 8 chars) <input type="password" name="password" required minlength="8"></label>
+  <button>Create account</button>
+</form>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Audit history</h1>
+<form method="get" class="filters">
+  <input name="actor" placeholder="Actor" value="{{ actor }}">
+  <select name="action">
+    <option value="">Any action</option>
+    {% for a in ['login','register','issue_code','checkin','revoke_code','create_event','create_session','access'] %}
+      <option {{ 'selected' if action == a }}>{{ a }}</option>{% endfor %}
+  </select>
+  <select name="result">
+    <option value="">Any result</option>
+    {% for r in ['accepted','duplicate','rejected'] %}<option {{ 'selected' if result == r }}>{{ r }}</option>{% endfor %}
+  </select>
+  <button>Filter</button>
+</form>
+<table>
+  <thead><tr><th>Time (UTC)</th><th>Actor</th><th>Action</th><th>Entity</th><th>Old</th><th>New</th><th>Result</th><th>Detail</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr><td>{{ r.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td><td>{{ r.actor_name }}</td><td>{{ r.action }}</td>
+        <td>{{ r.entity }} #{{ r.entity_id or '-' }}</td><td>{{ r.old_state or '' }}</td><td>{{ r.new_state or '' }}</td>
+        <td>{{ r.result }}</td><td>{{ r.detail or '' }}</td></tr>
+  {% else %}<tr><td colspan="8" class="empty">No audit entries match.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}

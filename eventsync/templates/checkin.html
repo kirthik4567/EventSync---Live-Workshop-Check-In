@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Check-in kiosk</h1>
+<div class="card narrow">
+  <label>Session
+    <select id="session">
+      {% for s in sessions %}<option value="{{ s.id }}">{{ s.title }} ({{ s.checked_in_count }}/{{ s.capacity }})</option>{% endfor %}
+    </select>
+  </label>
+  <label>Participant code <input id="code" maxlength="12" autocomplete="off" autofocus></label>
+  <button id="go">Check in</button>
+  <div id="result" class="result" role="status"></div>
+</div>
+<script src="{{ url_for('static', filename='checkin.js') }}"></script>
+{% endblock %}

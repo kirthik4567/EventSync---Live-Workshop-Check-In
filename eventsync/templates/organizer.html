@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Organizer</h1>
+<div class="grid">
+  <form method="post" action="{{ url_for('create_event') }}" class="card">
+    <h3>New event</h3>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Name <input name="name" required maxlength="100"></label>
+    <label>Date <input type="date" name="event_date" required></label>
+    <button>Create event</button>
+  </form>
+  <form method="post" action="{{ url_for('create_session') }}" class="card">
+    <h3>New session</h3>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Event <select name="event_id" required>{% for ev in events %}<option value="{{ ev.id }}">{{ ev.name }}</option>{% endfor %}</select></label>
+    <label>Title <input name="title" required maxlength="100"></label>
+    <label>Starts <input type="datetime-local" name="starts_at" required></label>
+    <label>Capacity <input type="number" name="capacity" min="1" max="500" required></label>
+    <button>Create session</button>
+  </form>
+</div>
+<h2>Active codes</h2>
+<table>
+  <thead><tr><th>ID</th><th>Code</th><th>Participant</th><th>Session</th><th>Expires (UTC)</th><th>State</th><th></th></tr></thead>
+  <tbody>
+  {% for c in codes %}
+    <tr><td>{{ c.id }}</td><td>{{ c.code }}</td><td>{{ c.registration.user.username }}</td>
+        <td>{{ c.registration.session.title }}</td><td>{{ c.expires_at.strftime('%H:%M:%S') }}</td>
+        <td>{{ 'expired' if c.expires_at <= now else 'valid' }}</td>
+        <td><form method="post" action="{{ url_for('revoke_code', cid=c.id) }}" class="inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Revoke</button></form></td></tr>
+  {% else %}<tr><td colspan="7" class="empty">No active codes.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}
